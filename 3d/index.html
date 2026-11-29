@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tumbleworks 3D</title>
+<meta name="theme-color" content="#3f6fb3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tumble 3D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* VOICE warm, playful, toy-like; IDEA a real 3D marble machine on a workbench */
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#5b8fd6;font-family:Nunito,"Avenir Next",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;pointer-events:none;background:linear-gradient(rgba(20,40,80,.45),transparent)}
+.top>*{pointer-events:auto}
+h1{margin:0 6px 0 2px;font:800 20px/1 Fredoka,Nunito,sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35);letter-spacing:.3px}h1 b{color:#ffd34d}
+#lvl{color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.5);flex:1 1 auto;min-width:120px}
+.b{border:0;border-radius:12px;padding:9px 12px;font:700 14px Nunito,system-ui,sans-serif;background:#ffd34d;color:#3a2a00;box-shadow:0 3px 0 #b88a00;cursor:pointer}
+.b:active{transform:translateY(2px);box-shadow:0 1px 0 #b88a00}.b.q{background:rgba(255,255,255,.92);color:#1d2b44;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.b:focus-visible,.rm:focus-visible,.lb:focus-visible,.tab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#rack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:12px;padding:10px 14px;border-radius:22px;background:rgba(20,30,55,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.rm{position:relative;border:0;background:rgba(255,255,255,.12);border-radius:50%;width:58px;height:58px;display:grid;place-items:center;cursor:grab;touch-action:none;transition:transform .15s}
+.rm.on{background:rgba(255,255,255,.4);transform:translateY(-4px) scale(1.06);box-shadow:0 0 0 3px #fff}
+.rm[disabled]{opacity:.35;cursor:default}
+.ball{width:42px;height:42px;border-radius:50%;box-shadow:inset -5px -6px 10px rgba(0,0,0,.4),0 3px 6px rgba(0,0,0,.35)}
+.n{position:absolute;right:-4px;top:-4px;min-width:24px;height:24px;border-radius:12px;background:#fff;color:#1d2b44;font:800 13px/24px Nunito,sans-serif;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.ghost{position:fixed;left:0;top:0;width:48px;height:48px;border-radius:50%;pointer-events:none;z-index:50;box-shadow:inset -6px -7px 12px rgba(0,0,0,.4),0 10px 20px rgba(0,0,0,.35)}
+#hint{position:fixed;left:50%;transform:translate(-50%,-10px);top:calc(env(safe-area-inset-top) + 92px);width:min(560px,92vw);background:rgba(255,255,255,.95);color:#1d2b44;border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.3s}
+#hint.show{opacity:1;transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translate(-50%,20px);background:#1d2b44;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#ov{position:fixed;inset:0;background:rgba(10,20,40,.55);display:none;place-items:center;z-index:40;padding:16px}#ov.show{display:grid}
+#panel{background:#fff;border-radius:22px;padding:22px;width:min(560px,100%);max-height:86vh;overflow:auto;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#panel h2{margin:0 0 8px;font:800 26px Fredoka,Nunito,sans-serif;color:#1d2b44}
+.stars{font-size:46px;color:#ffc21a;letter-spacing:4px;text-shadow:0 2px 0 #c48a00}.stars .o{color:#dde3ea;text-shadow:none}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.tabs{display:flex;gap:6px;justify-content:center;margin:6px 0 12px}.tab{border:0;border-radius:10px;padding:8px 14px;font:700 14px Nunito,sans-serif;background:#eef2f7;color:#1d2b44;cursor:pointer}.tab.on{background:#2f7fe0;color:#fff}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;text-align:left}
+.lb{border:2px solid #e3e8ef;border-radius:12px;background:#f8fafc;padding:8px 10px;cursor:pointer;font:600 13px Nunito,sans-serif;color:#1d2b44;display:grid;gap:2px}.lb .s{color:#c48a00;font-size:12px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#5b8fd6,#a9d0f2);color:#fff;font:800 22px Fredoka,Nunito,sans-serif;z-index:60;transition:opacity .5s}#loading.done{opacity:0;pointer-events:none}
+.credit{position:fixed;right:8px;bottom:calc(env(safe-area-inset-bottom) + 2px);font-size:10px;color:rgba(255,255,255,.75);pointer-events:none}
+@media (max-width:520px){h1{font-size:17px}.b{padding:8px 10px;font-size:13px}.rm{width:52px;height:52px}.ball{width:38px;height:38px}#hint{top:calc(env(safe-area-inset-top) + 104px)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D marble machine. Pick a marble color below, then tap a funnel."></canvas>
+<div class="top">
+ <h1>Tumbleworks <b>3D</b></h1>
+ <div id="lvl" aria-live="polite"></div>
+ <button class="b q" id="bHint">Hint</button>
+ <button class="b q" id="bUndo">Undo</button>
+ <button class="b q" id="bRestart">Restart</button>
+ <button class="b q" id="bCam">Cam: follow</button>
+ <button class="b q" id="bSound">Sound on</button>
+ <button class="b" id="bLevels">Levels</button>
+</div>
+<div id="hint" role="note"></div>
+<div id="rack" aria-label="Marbles: drag one onto a funnel, or tap a marble then tap a funnel"></div>
+<div id="toast" role="status"></div>
+<div id="ov"><div id="panel" role="dialog" aria-modal="true"></div></div>
+<div id="loading">Building your machine…</div>
+<div class="credit">Models and sounds: Kenney (kenney.nl) · Lighting: Poly Haven</div>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
